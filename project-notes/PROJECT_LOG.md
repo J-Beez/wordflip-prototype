@@ -50,7 +50,7 @@ I used Claude as my AI assistant instead of Copilot. I mostly talked to it by vo
   2. "Make a Word document out of this… just leave number 2 and 5 with a question mark, I'll do it myself."
 - **What worked:** It pointed out my weak spots (my copying answer was too weak, and Quizlet and Anki already let people share decks). It put my answers into a Word doc in my own words.
 - **What broke, and how we fixed it:** I first said there was "no risk" because we don't collect information. That's not true for a real version with accounts and people posting cards, so I added real risks.
-- **Committed?** (fill in when BUSINESS_CASE.md is committed)
+- **Committed?** Yes. Commit message: "Add WordFlip business case"
 
 ### Session 5 — Nov 27 (evening) — driver: John
 
@@ -92,7 +92,7 @@ Everything we wanted but faked or left out — real logins, a real database, pay
 ## Reflection (fill in at the end)
 
 1. What surprised you most about building software with AI?
-   What surprised me most is that I built two different websites in two nights. I started with a travel website that makes a complete budget for travelers and tourists. Then I moved to a language learning app, because I'm already teaching students and I have more experience in that than in travel. Travel is something I really want to do, but I know languages better. Choosing between the two was pretty cool.
+   One thing that actually surprised me was how easy this all was, and it took almost no time at all. The speed surprised me. I built two completely different websites in under a night. I started with a travel website that makes a complete budget for travelers and tourists. Then I moved to a language learning app, because I'm already teaching students and I have more experience in that than in travel. Travel is something I really want to do, but I know languages better. Choosing between the two was pretty cool.
 2. Which parts were easy, and which were hard? Why do you think that is?
    Building the two websites was the easy part, and it was cool. A hard part was when the AI broke the site with quote marks, and the whole page went blank until it was fixed.
 3. If a competitor had the same AI tool, how long would it take them to copy your site?
