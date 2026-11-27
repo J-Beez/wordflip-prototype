@@ -92,8 +92,8 @@ Everything we wanted but faked or left out — real logins, a real database, pay
 ## Reflection (fill in at the end)
 
 1. What surprised you most about building software with AI?
-   (your answer)
+   What surprised me most is that I built two different websites in two nights. I started with a travel website that makes a complete budget for travelers and tourists. Then I moved to a language learning app, because I'm already teaching students and I have more experience in that than in travel. Travel is something I really want to do, but I know languages better. Choosing between the two was pretty cool.
 2. Which parts were easy, and which were hard? Why do you think that is?
-   (your answer)
+   Building the two websites was the easy part, and it was cool. A hard part was when the AI broke the site with quote marks, and the whole page went blank until it was fixed.
 3. If a competitor had the same AI tool, how long would it take them to copy your site?
-   (your answer)
+   A big company could copy me as fast as they want. But WordFlip is really a website for my community. I'm a tutor, so it's really for my students, and other people can join if they want. A big company could copy the website, but they can't copy the relationship I have with my students.
