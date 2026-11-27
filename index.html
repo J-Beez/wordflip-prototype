@@ -1,94 +1,659 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>YourStartup</title>
-  <meta name="description" content="A student startup prototype for BSAD 281.">
-  <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WordFlip — real-life phrases in any language</title>
+<meta name="description" content="Flashcards for the phrases people actually say: greetings, goodbyes, work, travel and slang, in any language. Tap to flip.">
+<style>
+  :root{
+    --ink:#1f2433; --muted:#626a7d; --line:#e1e4ec; --bg:#f5f6fa; --card:#fff;
+    --pri:#4b3fd1; --pri-dark:#362ca8; --pri-soft:#ecebfd;
+    --hot:#ef5b5b; --hot-soft:#fdecec; --ok:#25936a; --ok-soft:#e3f5ee; --warn:#b7791f; --warn-soft:#fcf3e0;
+    --r:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  a{color:var(--pri)}
+  h1,h2,h3,h4{line-height:1.2;margin:0 0 .5rem}
+  p{margin:0 0 .75rem}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 18px}
+  header.top{background:var(--pri-dark);color:#fff;position:sticky;top:0;z-index:20}
+  header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.15rem;color:#fff;text-decoration:none}
+  .logo-mark{width:30px;height:30px;border-radius:8px;background:var(--hot);display:grid;place-items:center}
+  nav.tabs{display:flex;gap:4px}
+  nav.tabs a{color:#dcdafc;text-decoration:none;padding:8px 12px;border-radius:999px;font-weight:600;font-size:.95rem;white-space:nowrap}
+  nav.tabs a.active,nav.tabs a:hover{background:rgba(255,255,255,.16);color:#fff}
+  .hero{background:linear-gradient(135deg,var(--pri) 0%,var(--pri-dark) 100%);color:#fff;padding:30px 0 26px}
+  .hero h1{font-size:clamp(1.6rem,4.4vw,2.4rem);max-width:720px}
+  .hero p{color:#dcdafc;max-width:680px;font-size:1.05rem;margin:0}
+  main section.page{display:none;padding:22px 0 40px}
+  main section.page.active{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px}
+  label{display:block;font-weight:600;font-size:.9rem;margin-bottom:4px}
+  input,select,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid #c9cedb;border-radius:10px;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:1px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;background:var(--pri);color:#fff;text-decoration:none}
+  .btn:hover{filter:brightness(.95)}
+  .btn.ghost{background:#fff;color:var(--pri);border:1px solid #c9cedb}
+  .btn.ok{background:var(--ok)} .btn.hot{background:var(--hot)}
+  .btn.small{padding:7px 12px;font-size:.88rem}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end}
+  .note{font-size:.84rem;color:var(--muted)}
+  .tag{display:inline-block;font-size:.76rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--pri-soft);color:var(--pri-dark)}
+  .tag.hot{background:var(--hot-soft);color:#b23a3a} .tag.ok{background:var(--ok-soft);color:var(--ok)} .tag.warn{background:var(--warn-soft);color:var(--warn)}
+  /* language pills */
+  .langs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+  .lang{border:1px solid #c9cedb;background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap;color:var(--ink)}
+  .lang.on{background:var(--pri);border-color:var(--pri);color:#fff}
+  /* deck tiles */
+  .deck{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;text-align:left;font:inherit;color:var(--ink);display:flex;flex-direction:column;gap:6px;min-height:128px}
+  .deck:hover{border-color:var(--pri)}
+  .deck.on{border:2px solid var(--pri);background:var(--pri-soft)}
+  .deck .emoji{font-size:1.6rem}
+  .deck b{font-size:1.02rem}
+  .deck.locked{opacity:.65}
+  .bar{height:7px;background:#e7e9f0;border-radius:99px;overflow:hidden}
+  .bar span{display:block;height:100%;background:var(--ok)}
+  /* flashcard */
+  .study{display:grid;grid-template-columns:1fr;gap:12px;justify-items:center}
+  .flip{perspective:1200px;width:100%;max-width:560px;height:280px;cursor:pointer}
+  .flip-inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+  .flip.flipped .flip-inner{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;text-align:center;box-shadow:0 8px 24px rgba(40,36,110,.12)}
+  .face.front{background:#fff;border:2px solid var(--pri-soft)}
+  .face.back{background:var(--pri);color:#fff;transform:rotateY(180deg)}
+  .face .lbl{position:absolute;top:14px;left:16px;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;opacity:.7}
+  .face .num{position:absolute;top:14px;right:16px;font-size:.8rem;opacity:.7}
+  .face .word{font-size:clamp(1.5rem,5vw,2.2rem);font-weight:800;line-height:1.2}
+  .face .sub{margin-top:10px;font-size:.92rem;opacity:.85;max-width:440px}
+  .face .tap{position:absolute;bottom:12px;font-size:.78rem;opacity:.6}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .write{width:100%;max-width:560px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+  .result{font-weight:700;margin-top:6px}
+  .result.good{color:var(--ok)} .result.bad{color:#b23a3a}
+  .toggle{display:flex;align-items:center;gap:8px;font-weight:600;font-size:.92rem;cursor:pointer;margin:0}
+  .toggle input{width:auto}
+  .empty{text-align:center;color:var(--muted);padding:26px}
+  /* lists */
+  ul.clean{list-style:none;padding:0;margin:0}
+  ul.clean li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line)}
+  ul.clean li:last-child{border-bottom:0}
+  .shared{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+  .shared:last-child{border-bottom:0}
+  .vote{display:flex;flex-direction:column;align-items:center;min-width:48px}
+  .vote button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:4px 10px;cursor:pointer}
+  .vote button.voted{background:var(--hot-soft);border-color:var(--hot)}
+  /* growth */
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:14px 0}
+  .tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+  .tile .n{font-size:1.8rem;font-weight:800;color:var(--pri-dark)}
+  .tile .l{font-size:.86rem;color:var(--muted)}
+  input[type=range]{padding:0;border:0;accent-color:var(--pri)}
+  .bars .r{display:grid;grid-template-columns:120px 1fr 48px;gap:8px;align-items:center;margin:6px 0;font-size:.9rem}
+  .bars .t{background:#e7e9f0;border-radius:6px;height:18px;overflow:hidden}
+  .bars .f{height:100%;background:var(--pri);border-radius:6px;transition:width .3s}
+  .bars .f.ok{background:var(--ok)}
+  .side{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .side .box{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
+  .toast.show{opacity:1}
+  footer{background:var(--ink);color:#c8ccd8;padding:22px 0;font-size:.88rem}
+  footer b{color:#fff}
+  @media (max-width:640px){
+    nav.tabs{width:100%;overflow-x:auto}
+    nav.tabs a{padding:7px 10px;font-size:.88rem}
+    .flip{height:250px}
+    .side{grid-template-columns:1fr}
+    .bars .r{grid-template-columns:90px 1fr 40px}
+  }
+</style>
 </head>
 <body>
 
-  <!-- =========================================================
-       HEADER: logo text + navigation.
-       Each link points to a "view" further down the page (#home, #explore, #about).
-       ========================================================= -->
-  <header class="site-header">
-    <a class="brand" href="#home" id="brand-name">YourStartup</a>
-    <nav aria-label="Main">
-      <a href="#home">Home</a>
-      <a href="#explore">Explore</a>
-      <a href="#about">About</a>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#study"><span class="logo-mark">⇄</span>WordFlip</a>
+    <nav class="tabs" aria-label="Main">
+      <a href="#study" data-tab="study">Study</a>
+      <a href="#add" data-tab="add">Add cards</a>
+      <a href="#community" data-tab="community">Community</a>
+      <a href="#growth" data-tab="growth">How it grows</a>
     </nav>
-  </header>
+  </div>
+</header>
 
-  <main>
+<div class="hero">
+  <div class="wrap">
+    <h1>Learn the phrases people actually say.</h1>
+    <p>Flashcards for real life, in any language: how to say hi, how to say bye, what you'll hear at work or while traveling, and the slang nobody teaches in class. Tap a card to flip it to English. Learners add and share new cards, so every deck keeps growing.</p>
+  </div>
+</div>
 
-    <!-- =======================================================
-         VIEW 1: HOME — what you do, for whom, and why it matters.
-         ======================================================= -->
-    <section id="home" data-view>
-      <div class="hero">
-        <p class="eyebrow">Prototype</p>
-        <h1 id="tagline">One sentence that says what your startup does.</h1>
-        <p class="lead" id="pitch">
-          Who is your customer, what problem do they have, and why is your
-          solution better than what they use today?
-        </p>
-        <a class="button" href="#explore">See it in action</a>
+<main class="wrap">
+
+  <!-- ============ STUDY ============ -->
+  <section class="page" id="page-study">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <h2 style="margin:0">1. Pick a language</h2>
+        <a href="#add" class="note">+ Add a new language</a>
       </div>
+      <div class="langs" id="langPills"></div>
+    </div>
 
-      <div class="steps">
-        <div class="card">
-          <h2>1. Step one</h2>
-          <p>Describe the first thing a customer does.</p>
-        </div>
-        <div class="card">
-          <h2>2. Step two</h2>
-          <p>Describe what happens next.</p>
-        </div>
-        <div class="card">
-          <h2>3. Step three</h2>
-          <p>Describe the result the customer gets.</p>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <h2 style="margin:0">2. Pick a deck</h2>
+        <label class="toggle"><input type="checkbox" id="spicy"> Show swear words (18+)</label>
+      </div>
+      <div class="grid" id="decks"></div>
+    </div>
+
+    <div class="card" id="studyCard">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px">
+        <h2 style="margin:0" id="studyTitle">3. Study</h2>
+        <div class="row">
+          <label class="toggle"><input type="checkbox" id="dirEN"> Show English first</label>
+          <button class="btn small ghost" id="shuffleBtn" type="button">🔀 Shuffle</button>
         </div>
       </div>
-    </section>
+      <div class="study" id="studyArea"></div>
+    </div>
+  </section>
 
-    <!-- =======================================================
-         VIEW 2: EXPLORE — a list built from the fake data in data.js.
-         ======================================================= -->
-    <section id="explore" data-view hidden>
-      <h1>Explore</h1>
-      <p class="muted">These examples are fake. They come from <code>data.js</code>.</p>
+  <!-- ============ ADD ============ -->
+  <section class="page" id="page-add">
+    <div class="card">
+      <h2>Add your own card</h2>
+      <p class="note">Heard a phrase you want to remember? Add it to any deck. You can also share it so other learners get it too.</p>
+      <form id="cardForm" class="form-grid" novalidate>
+        <div><label for="cLang">Language</label><select id="cLang"></select></div>
+        <div><label for="cDeck">Deck</label><select id="cDeck"></select></div>
+        <div><label for="cWord">Word or phrase</label><input id="cWord" maxlength="80" placeholder="e.g. ¿Qué onda?"></div>
+        <div><label for="cEn">What it means in English</label><input id="cEn" maxlength="80" placeholder="e.g. What's up?"></div>
+        <div style="grid-column:1/-1"><label for="cNote">Note (optional)</label><input id="cNote" maxlength="120" placeholder="e.g. Casual, used a lot in Mexico"></div>
+        <div style="grid-column:1/-1" class="row">
+          <label class="toggle"><input type="checkbox" id="cShare" checked> Share with the community</label>
+          <button class="btn" type="submit">Add card</button>
+          <span class="note" id="cardMsg"></span>
+        </div>
+      </form>
+    </div>
 
-      <label class="search">
-        <span>Search</span>
-        <input type="search" id="search-box" placeholder="Type to filter…">
-      </label>
+    <div class="card">
+      <h3>Add a new deck</h3>
+      <p class="note">Make your own category, like "At the gym", "Ordering food" or "Talking to my host family".</p>
+      <form id="deckForm" class="form-grid" novalidate>
+        <div><label for="dName">Deck name</label><input id="dName" maxlength="30" placeholder="e.g. At the gym"></div>
+        <div><label for="dEmoji">Icon</label>
+          <select id="dEmoji"><option>⭐</option><option>🏋️</option><option>🍽️</option><option>🎉</option><option>❤️</option><option>🏠</option><option>⚽</option><option>🎓</option><option>🚕</option></select></div>
+        <div><button class="btn" type="submit">Add deck</button></div>
+      </form>
+    </div>
 
-      <p class="muted" id="saved-count"></p>
-      <div class="grid" id="listing-grid"></div>
-      <p class="empty" id="empty-message" hidden>Nothing matches your search.</p>
-    </section>
+    <div class="card">
+      <h3>Add a new language</h3>
+      <p class="note">Any language works. Start an empty set of decks and fill it with cards.</p>
+      <form id="langForm" class="form-grid" novalidate>
+        <div><label for="lName">Language name</label><input id="lName" maxlength="24" placeholder="e.g. Japanese"></div>
+        <div><label for="lFlag">Flag or emoji</label><input id="lFlag" maxlength="4" placeholder="🇯🇵"></div>
+        <div><button class="btn" type="submit">Add language</button></div>
+      </form>
+    </div>
 
-    <!-- =======================================================
-         VIEW 3: ABOUT — your team and your story.
-         ======================================================= -->
-    <section id="about" data-view hidden>
-      <h1>About us</h1>
-      <p>Tell the story of why your team started this company.</p>
-      <p>Use first names only, or no names at all — this site is public.</p>
-    </section>
+    <div class="card">
+      <h3>Cards you added</h3>
+      <ul class="clean" id="myCards"></ul>
+    </div>
+  </section>
 
-  </main>
+  <!-- ============ COMMUNITY ============ -->
+  <section class="page" id="page-community">
+    <div class="card">
+      <h2>Community cards</h2>
+      <p>Phrases other learners added: local slang, work phrases, things you only hear when you live there. Upvote the useful ones, and add any card to your own decks in one tap.</p>
+      <div class="row" style="margin-bottom:8px">
+        <select id="comLang" style="width:auto;min-width:160px" aria-label="Language"></select>
+        <select id="comSort" style="width:auto;min-width:150px" aria-label="Sort">
+          <option value="top">Most upvoted</option><option value="new">Newest</option>
+        </select>
+      </div>
+      <div id="comList"></div>
+    </div>
+  </section>
 
-  <!-- Keep this footer. Your site must say it is a student project. -->
-  <footer class="site-footer">
-    <p>Student prototype for BSAD 281 at St. Francis Xavier University. Not a real company — all data is fictional.</p>
-  </footer>
+  <!-- ============ GROWTH ============ -->
+  <section class="page" id="page-growth">
+    <div class="card">
+      <h2>How it grows: more learners, better decks</h2>
+      <p>Every learner who adds or upvotes a card makes the decks better for everyone else learning that language. Move the slider to see what happens to one language as more people use WordFlip.</p>
+      <label for="learners">Learners studying this language: <span id="lCount"></span></label>
+      <input type="range" id="learners" min="0" max="100" value="30">
+      <div class="tiles">
+        <div class="tile"><div class="n" id="gCards">0</div><div class="l">cards in the decks</div></div>
+        <div class="tile"><div class="n" id="gRegions">0</div><div class="l">countries and regions with their own slang cards</div></div>
+        <div class="tile"><div class="n" id="gChecked">0%</div><div class="l">of cards checked by 3+ native speakers</div></div>
+        <div class="tile"><div class="n" id="gNew">0</div><div class="l">new cards added every week</div></div>
+      </div>
+      <div class="side">
+        <div class="box"><h4>50 learners</h4><p class="note" id="gSmall"></p></div>
+        <div class="box"><h4>50,000 learners</h4><p class="note" id="gBig"></p></div>
+      </div>
+      <p class="note" style="margin-top:10px">Sample numbers made up for this prototype.</p>
+    </div>
 
-  <!-- Scripts load in this order: data first, then the code that uses it. -->
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+    <div class="card">
+      <h3>Cards per language right now</h3>
+      <p class="note">This counts the real cards on this site, including the ones you add. Add a card and come back to watch the bar grow.</p>
+      <div class="bars" id="langBars"></div>
+    </div>
+
+    <div class="card">
+      <h3>Your progress</h3>
+      <p class="note">What WordFlip learns about you as you study. It uses this to show you your hardest cards first.</p>
+      <div class="tiles" style="margin-top:6px">
+        <div class="tile"><div class="n" id="pKnown">0</div><div class="l">cards you know</div></div>
+        <div class="tile"><div class="n" id="pLearning">0</div><div class="l">cards you're still learning</div></div>
+        <div class="tile"><div class="n" id="pTyped">0</div><div class="l">answers you typed correctly</div></div>
+      </div>
+      <div class="bars" id="deckBars"></div>
+      <button class="btn small ghost" id="resetBtn" type="button" style="margin-top:10px">Reset my progress</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <b>Student prototype for BSAD 281 at St. Francis Xavier University. Not a real company — all data is fictional.</b> WordFlip was built for the "AI to Startup" term project. The community learners, upvotes and growth numbers are sample data, and your progress is saved only in your own browser.
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================
+   WordFlip — student prototype. Community data is made up.
+   ========================================================= */
+const store = {
+  get(k, f){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; }catch(e){ return f; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m){ const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2300); }
+
+// ---------- Built-in languages and decks ----------
+const BASE_LANGS = [
+  { id:"es", name:"Spanish", flag:"🇪🇸", voice:"es-ES" },
+  { id:"fr", name:"French", flag:"🇫🇷", voice:"fr-FR" },
+  { id:"pt", name:"Portuguese", flag:"🇧🇷", voice:"pt-BR" },
+  { id:"it", name:"Italian", flag:"🇮🇹", voice:"it-IT" },
+  { id:"de", name:"German", flag:"🇩🇪", voice:"de-DE" }
+];
+const BASE_DECKS = [
+  { id:"greet", name:"Greetings", emoji:"👋" },
+  { id:"bye", name:"Goodbyes", emoji:"🚪" },
+  { id:"work", name:"At work", emoji:"💼", desc:"What you'll hear at a café, store or restaurant job" },
+  { id:"travel", name:"Travel", emoji:"✈️" },
+  { id:"swear", name:"Swear words", emoji:"🤬", spicy:true }
+];
+
+// [deck, phrase, English, note]
+const RAW = {
+es: [
+ ["greet","Hola","Hi / Hello",""],["greet","Buenos días","Good morning",""],["greet","Buenas tardes","Good afternoon",""],
+ ["greet","Buenas noches","Good evening / Good night","Used to say hi at night, and also goodnight"],
+ ["greet","¿Cómo estás?","How are you?","Casual, with friends"],["greet","¿Cómo está usted?","How are you?","Polite, for older people or customers"],
+ ["greet","¿Qué onda?","What's up?","Slang, Mexico"],["greet","¿Qué tal?","How's it going?",""],["greet","Mucho gusto","Nice to meet you",""],["greet","Me llamo…","My name is…",""],
+ ["bye","Adiós","Goodbye",""],["bye","Hasta luego","See you later",""],["bye","Hasta mañana","See you tomorrow",""],["bye","Hasta pronto","See you soon",""],
+ ["bye","Nos vemos","See you",""],["bye","Cuídate","Take care",""],["bye","Buen viaje","Have a good trip",""],["bye","Me tengo que ir","I have to go",""],
+ ["work","¿En qué le puedo ayudar?","How can I help you?","Polite, to a customer"],["work","¿Algo más?","Anything else?",""],
+ ["work","¿Para comer aquí o para llevar?","For here or to go?",""],["work","Un momento, por favor","One moment, please",""],
+ ["work","La cuenta, por favor","The bill, please","What customers say at the end"],["work","Tu turno empieza a las ocho","Your shift starts at eight",""],
+ ["work","¿Puedes cubrir mi turno?","Can you cover my shift?",""],["work","Estoy en mi descanso","I'm on my break",""],["work","El jefe / La jefa","The boss",""],
+ ["travel","¿Cuánto cuesta?","How much is it?",""],["travel","¿Dónde está el baño?","Where is the bathroom?",""],["travel","No entiendo","I don't understand",""],
+ ["travel","¿Puede hablar más despacio?","Can you speak more slowly?",""],["travel","¿Habla inglés?","Do you speak English?",""],["travel","¿Dónde está la parada de autobús?","Where is the bus stop?",""],
+ ["swear","¡Mierda!","Shit!",""],["swear","¡Joder!","Fuck! / Damn!","Very common in Spain"],["swear","¡Carajo!","Damn it!",""],
+ ["swear","Cabrón","Bastard","Insult, but friends in Mexico also say it like \"dude\""],["swear","Pendejo","Idiot / Asshole","Latin America"],
+ ["swear","Gilipollas","Idiot / Jerk","Spain"],["swear","¡No me jodas!","No way! / Don't mess with me!",""],["swear","¡Qué chingón!","That's fucking awesome!","Mexico"],["swear","Me vale madre","I don't give a damn","Mexico"]
+],
+fr: [
+ ["greet","Bonjour","Hello / Good morning",""],["greet","Salut","Hi","Casual"],["greet","Bonsoir","Good evening",""],
+ ["greet","Ça va?","How's it going?","Casual"],["greet","Comment allez-vous?","How are you?","Polite"],["greet","Quoi de neuf?","What's new?",""],
+ ["greet","Enchanté / Enchantée","Nice to meet you",""],["greet","Je m'appelle…","My name is…",""],["greet","Allô","Hi / Hello","Québec, and on the phone"],
+ ["bye","Au revoir","Goodbye",""],["bye","À plus tard","See you later","Short: « À plus »"],["bye","À demain","See you tomorrow",""],["bye","À bientôt","See you soon",""],
+ ["bye","Prends soin de toi","Take care",""],["bye","Bon voyage","Have a good trip",""],["bye","Je dois y aller","I have to go",""],["bye","Bonne journée","Have a good day",""],
+ ["work","Je peux vous aider?","Can I help you?",""],["work","Autre chose?","Anything else?",""],["work","Sur place ou à emporter?","For here or to go?","Québec: « pour emporter »"],
+ ["work","Un instant, s'il vous plaît","One moment, please",""],["work","L'addition, s'il vous plaît","The bill, please","Québec: « la facture »"],
+ ["work","Ton quart commence à huit heures","Your shift starts at eight","Québec says « quart de travail »"],["work","Peux-tu me remplacer?","Can you cover for me?",""],
+ ["work","Je suis en pause","I'm on my break",""],["work","Le patron / La patronne","The boss",""],
+ ["travel","Combien ça coûte?","How much is it?",""],["travel","Où sont les toilettes?","Where is the bathroom?",""],["travel","Je ne comprends pas","I don't understand",""],
+ ["travel","Pouvez-vous parler plus lentement?","Can you speak more slowly?",""],["travel","Parlez-vous anglais?","Do you speak English?",""],["travel","Où est l'arrêt de bus?","Where is the bus stop?",""],
+ ["swear","Merde!","Shit!",""],["swear","Putain!","Fuck! / Damn!","Super common in France"],["swear","Bordel!","Damn it! / What a mess!",""],
+ ["swear","Connard","Asshole / Jerk",""],["swear","Ta gueule!","Shut up!","Rude"],["swear","C'est chiant","It's annoying as hell",""],
+ ["swear","Tabarnak!","Damn it!","Québec"],["swear","Câlisse!","Damn! / Fuck!","Québec"],["swear","Je m'en câlisse","I don't give a damn","Québec"]
+],
+pt: [
+ ["greet","Oi","Hi","Brazil, casual"],["greet","Olá","Hello",""],["greet","Bom dia","Good morning",""],["greet","Boa noite","Good evening / Good night",""],
+ ["greet","Tudo bem?","How are you? (All good?)","Answer: « Tudo bem! »"],["greet","E aí?","What's up?","Slang, Brazil"],["greet","Prazer","Nice to meet you",""],["greet","Meu nome é…","My name is…",""],
+ ["bye","Tchau","Bye",""],["bye","Até logo","See you later",""],["bye","Até amanhã","See you tomorrow",""],["bye","Até breve","See you soon",""],
+ ["bye","Se cuida","Take care",""],["bye","Boa viagem","Have a good trip",""],["bye","Preciso ir","I need to go",""],["bye","Falou!","Later!","Slang, Brazil"],
+ ["work","Posso ajudar?","Can I help you?",""],["work","Mais alguma coisa?","Anything else?",""],["work","Para comer aqui ou para levar?","For here or to go?",""],
+ ["work","Um momento, por favor","One moment, please",""],["work","A conta, por favor","The bill, please",""],["work","Seu turno começa às oito","Your shift starts at eight",""],
+ ["work","Você pode cobrir meu turno?","Can you cover my shift?",""],["work","Estou no meu intervalo","I'm on my break",""],["work","O chefe / A chefe","The boss",""],
+ ["travel","Quanto custa?","How much is it?",""],["travel","Onde fica o banheiro?","Where is the bathroom?",""],["travel","Não entendi","I didn't understand",""],
+ ["travel","Pode falar mais devagar?","Can you speak more slowly?",""],["travel","Você fala inglês?","Do you speak English?",""],["travel","Onde fica o ponto de ônibus?","Where is the bus stop?",""],
+ ["swear","Merda!","Shit!",""],["swear","Porra!","Fuck! / Damn!","Very common in Brazil"],["swear","Caralho!","Fuck!","Strong"],
+ ["swear","Puta merda!","Holy shit!",""],["swear","Que saco!","What a pain!","Mild"],["swear","Babaca","Jerk / Idiot",""],["swear","Vai se ferrar!","Screw you!",""]
+],
+it: [
+ ["greet","Ciao","Hi / Bye","Casual"],["greet","Buongiorno","Good morning",""],["greet","Buonasera","Good evening",""],
+ ["greet","Come stai?","How are you?","Casual"],["greet","Come sta?","How are you?","Polite"],["greet","Come va?","How's it going?",""],["greet","Piacere","Nice to meet you",""],["greet","Mi chiamo…","My name is…",""],
+ ["bye","Arrivederci","Goodbye",""],["bye","A dopo","See you later",""],["bye","A domani","See you tomorrow",""],["bye","A presto","See you soon",""],
+ ["bye","Ci vediamo","See you",""],["bye","Stammi bene","Take care",""],["bye","Buon viaggio","Have a good trip",""],["bye","Devo andare","I have to go",""],
+ ["work","Posso aiutarla?","Can I help you?","Polite"],["work","Altro?","Anything else?",""],["work","Qui o da portare via?","For here or to go?",""],
+ ["work","Un attimo, per favore","One moment, please",""],["work","Il conto, per favore","The bill, please",""],["work","Il tuo turno inizia alle otto","Your shift starts at eight",""],
+ ["work","Puoi coprire il mio turno?","Can you cover my shift?",""],["work","Sono in pausa","I'm on my break",""],["work","Il capo","The boss",""],
+ ["travel","Quanto costa?","How much is it?",""],["travel","Dov'è il bagno?","Where is the bathroom?",""],["travel","Non capisco","I don't understand",""],
+ ["travel","Può parlare più lentamente?","Can you speak more slowly?",""],["travel","Parla inglese?","Do you speak English?",""],["travel","Dov'è la fermata dell'autobus?","Where is the bus stop?",""],
+ ["swear","Cazzo!","Fuck! / Damn!","Very common"],["swear","Merda!","Shit!",""],["swear","Vaffanculo!","Fuck off!","Strong"],
+ ["swear","Che palle!","What a drag! / So annoying!",""],["swear","Stronzo","Asshole",""],["swear","Porca miseria!","Damn it!","Mild"],["swear","Che cavolo!","What the heck!","Mild"]
+],
+de: [
+ ["greet","Hallo","Hello",""],["greet","Guten Morgen","Good morning",""],["greet","Guten Abend","Good evening",""],
+ ["greet","Wie geht's?","How's it going?","Casual"],["greet","Wie geht es Ihnen?","How are you?","Polite"],["greet","Was geht?","What's up?","Slang"],
+ ["greet","Freut mich","Nice to meet you",""],["greet","Ich heiße…","My name is…",""],["greet","Moin","Hi","Northern Germany"],["greet","Servus","Hi / Bye","Southern Germany and Austria"],
+ ["bye","Tschüss","Bye",""],["bye","Auf Wiedersehen","Goodbye","Polite"],["bye","Bis später","See you later",""],["bye","Bis morgen","See you tomorrow",""],
+ ["bye","Bis bald","See you soon",""],["bye","Pass auf dich auf","Take care",""],["bye","Gute Reise","Have a good trip",""],["bye","Ich muss los","I have to go",""],
+ ["work","Kann ich Ihnen helfen?","Can I help you?",""],["work","Sonst noch etwas?","Anything else?",""],["work","Zum Hieressen oder zum Mitnehmen?","For here or to go?",""],
+ ["work","Einen Moment, bitte","One moment, please",""],["work","Die Rechnung, bitte","The bill, please",""],["work","Deine Schicht fängt um acht an","Your shift starts at eight",""],
+ ["work","Kannst du meine Schicht übernehmen?","Can you cover my shift?",""],["work","Ich habe Pause","I'm on my break",""],["work","Der Chef / Die Chefin","The boss",""],
+ ["travel","Wie viel kostet das?","How much is it?",""],["travel","Wo ist die Toilette?","Where is the bathroom?",""],["travel","Ich verstehe nicht","I don't understand",""],
+ ["travel","Können Sie bitte langsamer sprechen?","Can you speak more slowly, please?",""],["travel","Sprechen Sie Englisch?","Do you speak English?",""],["travel","Wo ist die Bushaltestelle?","Where is the bus stop?",""],
+ ["swear","Scheiße!","Shit!",""],["swear","Verdammt!","Damn!",""],["swear","Mist!","Crap!","Mild"],
+ ["swear","Arschloch","Asshole",""],["swear","Halt die Klappe!","Shut up!",""],["swear","Leck mich!","Screw you!",""],["swear","Verdammte Scheiße!","Fucking hell!","Strong"]
+]};
+
+// Made-up community cards from other learners
+const SEED_COMMUNITY = [
+ { id:"c1", lang:"es", deck:"greet", w:"¿Qué hubo?", en:"What's up?", note:"Colombia, said like « quiubo »", by:"leila.m", votes:94, ts:9 },
+ { id:"c2", lang:"es", deck:"work", w:"Ahorita lo atiendo", en:"I'll be right with you", note:"Mexico. « Ahorita » can mean now… or much later", by:"dan_works", votes:131, ts:12 },
+ { id:"c3", lang:"es", deck:"bye", w:"Chao", en:"Bye", note:"Very common in South America", by:"maya_t", votes:57, ts:7 },
+ { id:"c4", lang:"fr", deck:"work", w:"C'est mon dernier quart", en:"It's my last shift","note":"Québec", by:"emilie.qc", votes:48, ts:10 },
+ { id:"c5", lang:"fr", deck:"greet", w:"Ça roule?", en:"How's it rolling? / All good?", note:"Casual, France", by:"jules_p", votes:39, ts:8 },
+ { id:"c6", lang:"fr", deck:"bye", w:"Bonne fin de semaine", en:"Have a good weekend", note:"Québec (France says « bon week-end »)", by:"emilie.qc", votes:66, ts:11 },
+ { id:"c7", lang:"pt", deck:"greet", w:"Beleza?", en:"All good? / Cool?", note:"Slang, Brazil", by:"rafa.br", votes:88, ts:13 },
+ { id:"c8", lang:"it", deck:"travel", w:"Il treno è in ritardo", en:"The train is late", note:"You'll hear this a lot", by:"giulia.v", votes:71, ts:6 },
+ { id:"c9", lang:"de", deck:"work", w:"Feierabend!", en:"Done for the day!", note:"What everyone says when the shift ends", by:"jonas.travels", votes:102, ts:14 },
+ { id:"c10", lang:"es", deck:"travel", w:"¿Me lo deja más barato?", en:"Can you give it to me cheaper?", note:"For haggling at markets", by:"priya_on_the_road", votes:77, ts:5 }
+];
+
+// ---------- State ----------
+const state = { lang: store.get("wf_lang", "es"), deck: "greet", order: [], i: 0, flipped: false };
+
+function langs(){ return BASE_LANGS.concat(store.get("wf_langs", [])); }
+function decks(){ return BASE_DECKS.concat(store.get("wf_decks", [])); }
+function spicyOn(){ return $("#spicy").checked; }
+function allCards(){
+  const out = [];
+  for (const l in RAW) RAW[l].forEach((c, n) => out.push({ id: l + "-" + n, lang: l, deck: c[0], w: c[1], en: c[2], note: c[3] }));
+  const added = store.get("wf_added", []);       // community cards the user added to their decks
+  SEED_COMMUNITY.concat(store.get("wf_shared", [])).forEach(c => { if (added.includes(c.id)) out.push({ ...c, fromCom: true }); });
+  store.get("wf_mine", []).forEach(c => out.push({ ...c, mine: true }));
+  return out;
+}
+function cardsFor(lang, deck){ return allCards().filter(c => c.lang === lang && (deck === "review" ? isLearning(c.id) : c.deck === deck)); }
+function progress(){ return store.get("wf_prog", {}); }   // id -> "known" | "learning"
+function isLearning(id){ return progress()[id] === "learning"; }
+
+// ---------- Study page ----------
+function renderLangs(){
+  $("#langPills").innerHTML = langs().map(l => `<button type="button" class="lang ${l.id===state.lang?"on":""}" data-lang="${l.id}">${esc(l.flag)} ${esc(l.name)}</button>`).join("");
+  $$("#langPills .lang").forEach(b => b.addEventListener("click", () => { state.lang = b.dataset.lang; store.set("wf_lang", state.lang); renderLangs(); renderDecks(); startDeck(state.deck); }));
+}
+function renderDecks(){
+  const prog = progress();
+  const list = decks().concat([{ id:"review", name:"Still learning", emoji:"🔁", desc:"Every card you marked “Still learning”" }]);
+  $("#decks").innerHTML = list.map(d => {
+    const cs = cardsFor(state.lang, d.id), known = cs.filter(c => prog[c.id] === "known").length;
+    const locked = d.spicy && !spicyOn();
+    return `<button type="button" class="deck ${d.id===state.deck?"on":""} ${locked?"locked":""}" data-deck="${d.id}">
+      <span class="emoji">${esc(d.emoji)}</span><b>${esc(d.name)}</b>
+      <span class="note">${locked ? "Turn on swear words to see this deck" : (d.desc ? esc(d.desc) + " · " : "") + cs.length + " cards"}</span>
+      ${locked || d.id==="review" ? "" : `<div class="bar"><span style="width:${cs.length ? known/cs.length*100 : 0}%"></span></div><span class="note">${known} of ${cs.length} known</span>`}
+    </button>`;
+  }).join("");
+  $$("#decks .deck").forEach(b => b.addEventListener("click", () => {
+    const d = decks().find(x => x.id === b.dataset.deck);
+    if (d && d.spicy && !spicyOn()){ toast("Tick “Show swear words” first"); return; }
+    startDeck(b.dataset.deck); renderDecks();
+    $("#studyCard").scrollIntoView({ behavior:"smooth", block:"start" });
+  }));
+}
+function startDeck(deck, shuffle){
+  const d = decks().find(x => x.id === deck);
+  if (d && d.spicy && !spicyOn()) deck = "greet";
+  state.deck = deck;
+  const ids = cardsFor(state.lang, deck).map(c => c.id);
+  if (shuffle) for (let i = ids.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  state.order = ids; state.i = 0; state.flipped = false;
+  renderStudy();
+}
+function currentCard(){ const all = allCards(); return all.find(c => c.id === state.order[state.i]); }
+
+function renderStudy(){
+  const L = langs().find(l => l.id === state.lang) || BASE_LANGS[0];
+  const D = state.deck === "review" ? { name:"Still learning", emoji:"🔁" } : decks().find(d => d.id === state.deck);
+  $("#studyTitle").textContent = `3. Study: ${D.emoji} ${D.name} in ${L.name}`;
+  const c = currentCard();
+  if (!c){
+    $("#studyArea").innerHTML = `<div class="empty">${state.deck==="review" ? "Nothing here yet. Cards you mark “Still learning” show up in this deck." : "No cards in this deck yet."}<br><br><a class="btn small" href="#add">Add a card</a></div>`;
+    return;
+  }
+  const enFirst = $("#dirEN").checked;
+  const front = enFirst ? { lbl:"English", word:c.en, sub:"" } : { lbl:L.name, word:c.w, sub:"" };
+  const back  = enFirst ? { lbl:L.name, word:c.w, sub:c.note } : { lbl:"English", word:c.en, sub:c.note };
+  const st = progress()[c.id];
+  $("#studyArea").innerHTML = `
+    <div class="flip ${state.flipped?"flipped":""}" id="flip" role="button" tabindex="0" aria-label="Flashcard. Tap to flip.">
+      <div class="flip-inner">
+        <div class="face front"><span class="lbl">${esc(front.lbl)}</span><span class="num">${state.i+1} / ${state.order.length}</span>
+          <div class="word">${esc(front.word)}</div>
+          ${c.mine ? `<div class="sub"><span class="tag">Your card</span></div>` : c.fromCom ? `<div class="sub"><span class="tag hot">From @${esc(c.by)}</span></div>` : ""}
+          <span class="tap">Tap to flip</span></div>
+        <div class="face back"><span class="lbl">${esc(back.lbl)}</span><span class="num">${state.i+1} / ${state.order.length}</span>
+          <div class="word">${esc(back.word)}</div>${back.sub ? `<div class="sub">${esc(back.sub)}</div>` : ""}<span class="tap">Tap to flip back</span></div>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn ghost" type="button" id="prevBtn" aria-label="Previous card">◀</button>
+      <button class="btn hot" type="button" id="learnBtn">🔁 Still learning</button>
+      <button class="btn ok" type="button" id="knowBtn">✓ Got it</button>
+      <button class="btn ghost" type="button" id="nextBtn" aria-label="Next card">▶</button>
+      ${"speechSynthesis" in window && L.voice ? `<button class="btn ghost" type="button" id="sayBtn">🔊 Hear it</button>` : ""}
+    </div>
+    <div class="note">${st==="known" ? `<span class="tag ok">You know this one</span>` : st==="learning" ? `<span class="tag hot">Still learning</span>` : ""} Keyboard: space flips, arrows move.</div>
+    <div class="write">
+      <label for="typeIt">✍ Write it down: type the ${enFirst ? L.name : "English"} meaning</label>
+      <div class="row"><input id="typeIt" autocomplete="off" style="flex:1;min-width:160px" placeholder="Type your answer"><button class="btn small" type="button" id="checkBtn">Check</button></div>
+      <div class="result" id="typeRes"></div>
+    </div>`;
+  $("#flip").addEventListener("click", flip);
+  $("#flip").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); flip(); } });
+  $("#prevBtn").addEventListener("click", () => move(-1));
+  $("#nextBtn").addEventListener("click", () => move(1));
+  $("#knowBtn").addEventListener("click", () => mark("known"));
+  $("#learnBtn").addEventListener("click", () => mark("learning"));
+  $("#checkBtn").addEventListener("click", checkTyped);
+  $("#typeIt").addEventListener("keydown", e => { if (e.key === "Enter") checkTyped(); });
+  const say = $("#sayBtn");
+  if (say) say.addEventListener("click", () => { try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(c.w.replace("…","")); u.lang = L.voice; u.rate = .9; speechSynthesis.speak(u); }catch(e){ toast("Your browser can't read this out loud"); } });
+}
+function flip(){ state.flipped = !state.flipped; $("#flip").classList.toggle("flipped", state.flipped); }
+function move(d){ if (!state.order.length) return; state.i = (state.i + d + state.order.length) % state.order.length; state.flipped = false; renderStudy(); }
+function mark(kind){
+  const c = currentCard(); if (!c) return;
+  const p = progress(); p[c.id] = kind; store.set("wf_prog", p);
+  toast(kind === "known" ? "Nice! Marked as known" : "Added to your “Still learning” deck");
+  renderDecks();
+  if (state.deck === "review" && kind === "known"){ startDeck("review"); return; }
+  move(1);
+}
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[¿?¡!.,«»"'’…]/g, "").replace(/\s+/g, " ").trim();
+function checkTyped(){
+  const c = currentCard(); if (!c) return;
+  const enFirst = $("#dirEN").checked, answer = enFirst ? c.w : c.en, typed = norm($("#typeIt").value);
+  if (!typed) return;
+  const options = answer.split(/\s*\/\s*|\s*\(\s*|\)\s*/).map(norm).filter(Boolean).concat(norm(answer));
+  const good = options.some(o => o === typed || (typed.length > 3 && o.includes(typed) && typed.length >= o.length * .7));
+  const r = $("#typeRes");
+  if (good){ r.className = "result good"; r.textContent = "✓ Correct! (" + answer + ")"; const n = store.get("wf_typed", 0) + 1; store.set("wf_typed", n); }
+  else { r.className = "result bad"; r.textContent = "Not quite. The answer is: " + answer + ". Write it down 3 times and try again."; }
+  state.flipped = true; $("#flip").classList.add("flipped");
+}
+document.addEventListener("keydown", e => {
+  if (!$("#page-study").classList.contains("active") || ["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)) return;
+  if (e.key === " "){ e.preventDefault(); flip(); }
+  if (e.key === "ArrowRight") move(1);
+  if (e.key === "ArrowLeft") move(-1);
+});
+
+// ---------- Add page ----------
+function fillAddSelects(){
+  const cur = $("#cLang").value;
+  $("#cLang").innerHTML = langs().map(l => `<option value="${l.id}">${esc(l.flag)} ${esc(l.name)}</option>`).join("");
+  $("#cLang").value = cur || state.lang;
+  $("#cDeck").innerHTML = decks().map(d => `<option value="${d.id}">${esc(d.emoji)} ${esc(d.name)}</option>`).join("");
+  $("#comLang").innerHTML = `<option value="all">All languages</option>` + langs().map(l => `<option value="${l.id}">${esc(l.flag)} ${esc(l.name)}</option>`).join("");
+}
+function renderMine(){
+  const mine = store.get("wf_mine", []);
+  $("#myCards").innerHTML = mine.length ? mine.map((c, i) => {
+    const L = langs().find(l => l.id === c.lang), D = decks().find(d => d.id === c.deck);
+    return `<li><span><b>${esc(c.w)}</b> = ${esc(c.en)}<br><span class="note">${L ? esc(L.flag + " " + L.name) : ""} · ${D ? esc(D.name) : ""}${c.shared ? " · shared" : ""}</span></span><button class="btn small ghost" data-del="${i}" type="button">Delete</button></li>`;
+  }).join("") : `<li class="note">No cards yet. Add your first one above.</li>`;
+  $$("#myCards [data-del]").forEach(b => b.addEventListener("click", () => {
+    const m = store.get("wf_mine", []); const [gone] = m.splice(Number(b.dataset.del), 1); store.set("wf_mine", m);
+    store.set("wf_shared", store.get("wf_shared", []).filter(s => s.id !== gone.id));
+    renderMine(); renderDecks(); toast("Card deleted");
+  }));
+}
+$("#cardForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const w = $("#cWord").value.trim(), en = $("#cEn").value.trim();
+  if (!w || !en){ $("#cardMsg").textContent = "Fill in the phrase and what it means."; return; }
+  const card = { id: "m" + Date.now(), lang: $("#cLang").value, deck: $("#cDeck").value, w, en, note: $("#cNote").value.trim(), shared: $("#cShare").checked };
+  const mine = store.get("wf_mine", []); mine.push(card); store.set("wf_mine", mine);
+  if (card.shared){ const s = store.get("wf_shared", []); s.push({ ...card, by: "you", votes: 1, ts: 100 + s.length, yours: true }); store.set("wf_shared", s); }
+  $("#cWord").value = ""; $("#cEn").value = ""; $("#cNote").value = ""; $("#cardMsg").textContent = "";
+  renderMine(); renderDecks();
+  toast(card.shared ? "Added to your deck and shared with the community" : "Added to your deck");
+});
+$("#deckForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("#dName").value.trim(); if (!name){ toast("Give your deck a name"); return; }
+  const ds = store.get("wf_decks", []); ds.push({ id: "d" + Date.now(), name, emoji: $("#dEmoji").value }); store.set("wf_decks", ds);
+  $("#dName").value = ""; fillAddSelects(); $("#cDeck").value = ds[ds.length-1].id; renderDecks(); toast("Deck added: " + name);
+});
+$("#langForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("#lName").value.trim(); if (!name){ toast("Type a language name"); return; }
+  const ls = store.get("wf_langs", []); const id = "l" + Date.now();
+  ls.push({ id, name, flag: $("#lFlag").value.trim() || "🌍", voice: "" }); store.set("wf_langs", ls);
+  $("#lName").value = ""; $("#lFlag").value = ""; fillAddSelects(); $("#cLang").value = id; renderLangs();
+  toast(name + " added. Now add your first card!");
+});
+
+// ---------- Community ----------
+function communityCards(){
+  const votes = store.get("wf_votes", {});
+  return SEED_COMMUNITY.map(c => ({ ...c, votes: c.votes + (votes[c.id] ? 1 : 0) })).concat(store.get("wf_shared", []).map(c => ({ ...c, votes: c.votes + (votes[c.id] ? 1 : 0) })));
+}
+function renderCommunity(){
+  const lang = $("#comLang").value || "all", sort = $("#comSort").value, votes = store.get("wf_votes", {}), added = store.get("wf_added", []);
+  let list = communityCards().filter(c => lang === "all" || c.lang === lang);
+  list.sort(sort === "new" ? (a,b) => b.ts - a.ts : (a,b) => b.votes - a.votes);
+  $("#comList").innerHTML = list.length ? list.map(c => {
+    const L = langs().find(l => l.id === c.lang), D = decks().find(d => d.id === c.deck);
+    return `<div class="shared">
+      <div class="vote"><button type="button" class="${votes[c.id]?"voted":""}" data-vote="${c.id}" aria-label="Upvote">▲</button><b>${c.votes}</b></div>
+      <div style="flex:1"><h4 style="margin:0 0 2px">${esc(c.w)} <span style="font-weight:400">= ${esc(c.en)}</span></h4>
+        <div class="row" style="gap:6px;margin:4px 0"><span class="tag">${L ? esc(L.flag + " " + L.name) : ""}</span>${D ? `<span class="tag">${esc(D.emoji + " " + D.name)}</span>` : ""}${c.yours ? `<span class="tag hot">You shared this</span>` : ""}</div>
+        ${c.note ? `<div class="note">${esc(c.note)}</div>` : ""}<div class="note">Added by @${esc(c.by)}</div></div>
+      ${c.yours ? "" : `<button class="btn small ${added.includes(c.id) ? "ghost" : ""}" type="button" data-add="${c.id}">${added.includes(c.id) ? "✓ In my deck" : "+ Add to my deck"}</button>`}
+    </div>`;
+  }).join("") : `<div class="empty">No community cards for this language yet. <a href="#add">Be the first to add one.</a></div>`;
+  $$("#comList [data-vote]").forEach(b => b.addEventListener("click", () => { const v = store.get("wf_votes", {}); if (v[b.dataset.vote]) delete v[b.dataset.vote]; else v[b.dataset.vote] = true; store.set("wf_votes", v); renderCommunity(); }));
+  $$("#comList [data-add]").forEach(b => b.addEventListener("click", () => {
+    const a = store.get("wf_added", []), id = b.dataset.add;
+    if (a.includes(id)){ a.splice(a.indexOf(id), 1); toast("Removed from your deck"); } else { a.push(id); toast("Added to your deck. Find it in Study."); }
+    store.set("wf_added", a); renderCommunity(); renderDecks();
+  }));
+}
+$("#comLang").addEventListener("change", renderCommunity);
+$("#comSort").addEventListener("change", renderCommunity);
+
+// ---------- Growth ----------
+function learnersFromSlider(v){ return Math.round(50 * Math.pow(1000, v/100)); }   // 50 -> 50,000
+function model(u){
+  return {
+    cards: Math.round(200 + 9 * Math.sqrt(u) * Math.log10(u + 10)),
+    regions: Math.min(21, Math.round(1 + 4 * Math.log10(u / 10 + 1))),
+    checked: Math.round(100 * (1 - Math.exp(-u / 6000))),
+    weekly: Math.round(u * 0.012)
+  };
+}
+function renderGrowth(){
+  const u = learnersFromSlider(Number($("#learners").value)), m = model(u);
+  $("#lCount").textContent = u.toLocaleString("en-CA");
+  $("#gCards").textContent = m.cards.toLocaleString("en-CA");
+  $("#gRegions").textContent = m.regions;
+  $("#gChecked").textContent = m.checked + "%";
+  $("#gNew").textContent = m.weekly.toLocaleString("en-CA");
+  const s = model(50), b = model(50000);
+  $("#gSmall").innerHTML = `About <b>${s.cards}</b> cards, mostly textbook phrases. Slang from only <b>${s.regions}</b> region${s.regions>1?"s":""}, and almost nothing has been checked by native speakers.`;
+  $("#gBig").innerHTML = `About <b>${b.cards.toLocaleString("en-CA")}</b> cards with slang from <b>${b.regions}</b> regions. ${b.checked}% are checked by native speakers, and <b>${b.weekly}</b> new cards come in every week.`;
+  const all = allCards(), shared = communityCards();
+  const counts = langs().map(l => ({ l, n: all.filter(c => c.lang === l.id).length + shared.filter(c => c.lang === l.id && !store.get("wf_added", []).includes(c.id) && !c.yours).length }));
+  const max = Math.max(10, ...counts.map(c => c.n));
+  $("#langBars").innerHTML = counts.map(c => `<div class="r"><span>${esc(c.l.flag)} ${esc(c.l.name)}</span><div class="t"><div class="f" style="width:${c.n/max*100}%"></div></div><b>${c.n}</b></div>`).join("");
+  // personal progress
+  const prog = progress(), vals = Object.values(prog);
+  $("#pKnown").textContent = vals.filter(v => v === "known").length;
+  $("#pLearning").textContent = vals.filter(v => v === "learning").length;
+  $("#pTyped").textContent = store.get("wf_typed", 0);
+  const L = langs().find(l => l.id === state.lang) || BASE_LANGS[0];
+  $("#deckBars").innerHTML = `<div class="note" style="margin:6px 0">${esc(L.flag + " " + L.name)}, cards known per deck:</div>` + decks().filter(d => !d.spicy || spicyOn()).map(d => {
+    const cs = cardsFor(state.lang, d.id), k = cs.filter(c => prog[c.id] === "known").length;
+    return `<div class="r"><span>${esc(d.emoji + " " + d.name)}</span><div class="t"><div class="f ok" style="width:${cs.length ? k/cs.length*100 : 0}%"></div></div><b>${k}/${cs.length}</b></div>`;
+  }).join("");
+}
+$("#learners").addEventListener("input", renderGrowth);
+$("#resetBtn").addEventListener("click", () => { store.set("wf_prog", {}); store.set("wf_typed", 0); renderGrowth(); renderDecks(); toast("Progress reset"); });
+
+// ---------- Tabs and wiring ----------
+function showTab(name){
+  if (!["study","add","community","growth"].includes(name)) name = "study";
+  $$("main section.page").forEach(s => s.classList.toggle("active", s.id === "page-" + name));
+  $$("nav.tabs a").forEach(a => a.classList.toggle("active", a.dataset.tab === name));
+  if (name === "add"){ fillAddSelects(); $("#cLang").value = state.lang; renderMine(); }
+  if (name === "community"){ fillAddSelects(); renderCommunity(); }
+  if (name === "growth") renderGrowth();
+}
+window.addEventListener("hashchange", () => { showTab(location.hash.slice(1)); window.scrollTo({ top: 0 }); });
+$("#spicy").checked = store.get("wf_spicy", false);
+$("#spicy").addEventListener("change", () => { store.set("wf_spicy", spicyOn()); if (!spicyOn() && state.deck === "swear") startDeck("greet"); renderDecks(); });
+$("#dirEN").addEventListener("change", () => { state.flipped = false; renderStudy(); });
+$("#shuffleBtn").addEventListener("click", () => { startDeck(state.deck, true); toast("Shuffled"); });
+if (!langs().some(l => l.id === state.lang)) state.lang = "es";
+fillAddSelects();
+renderLangs(); renderDecks(); startDeck("greet");
+showTab(location.hash.slice(1) || "study");
+</script>
 </body>
 </html>
