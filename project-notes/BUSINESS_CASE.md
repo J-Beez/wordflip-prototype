@@ -7,6 +7,8 @@
 
 **Customer:** I'm a French and English tutor, and my students are my first customers. I teach them the Memory Palace, which is the best memory technique in general. It uses your early childhood memories. A great way to make that technique even stronger is to use flashcards too. I use words my students really tend to remember, like big words or even swear words, and link them to the Memory Palace. Then the flashcards help it stick after a session. That's why this is special for me: it's made for my students, but anyone can use it.
 
+**Problem:** The Memory Palace is great, but flashcards add a whole new part to it. For example, I can make a Memory Palace of swear words. You can always build a Memory Palace, but if you keep adding new ones, eventually you're going to forget some. A great way to keep remembering all of them is flashcards. That's where it would really come in handy for my students to have a set of flashcards ready, and that's where my website comes in.
+
 **Solution:** It's just flashcards. You don't need to log into Duolingo and go through all the extra missions. Everyone has studied with flashcards before. You can make your own flashcards of the words you want and use them whenever you want, in any language. It makes learning languages more accessible.
 
 **Revenue:** Money isn't the goal right now. My first goal is to grow the website so people use it worldwide. It's free for everyone, with no paid version. Once there are enough users, I'll add ads. I'll be honest: there's no money until there are a lot of users. For now it's for my students, and free for anyone who wants it.
@@ -31,11 +33,20 @@ Yes, Anki and Quizlet could copy my idea and make flashcards. But they're not a 
 
 My real-life slang decks and my tutor network are what make it different. Quizlet or Anki could copy the words I have, but without the technique the students won't learn the same way. For now, this is a smaller community than theirs.
 
+Here's my VRIN test:
+
+- Valuable: it's valuable to my students, because it's really made for them.
+- Rare: I'm a 19-year-old tutor with under 5 students, so this is pretty rare. Competitors can copy the website, but they can't copy my relationship with my students.
+- Hard to imitate: I guess the website can be imitated, but I'm sure there's no other tutor who teaches with the Memory Palace and a whole website of flashcards that go with it.
+- Non-substitutable: there's always an alternative, but it won't be as good, because this is what I do. Something can always replace my flashcard website, but it can't replace my way of teaching.
+
 Once I have users, I can keep adding things that make WordFlip more unique, like 2v2 flashcard battles against another person.
 
 ## 5. Cloud and operations
 
-I'd use SaaS, which means renting finished software. For example, a login service so people can make accounts.
+I'd use SaaS, which means renting finished software. For example, a login service so people can make accounts. I'd also rent a database and hosting.
+
+If a company raises its prices, we'd save up, and when WordFlip gets big enough, we'll run ads to pay for it. Until then, every version is completely free. I want it to be accessible for everyone. You could be on an airplane going to a foreign country, get on the website, and learn with these flashcards.
 
 ## 6. Risks and ethics
 
