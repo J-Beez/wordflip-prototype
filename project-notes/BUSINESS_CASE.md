@@ -48,6 +48,8 @@ Here's my VRIN test:
 - Hard to imitate: I guess the website can be imitated, but I'm sure there's no other tutor who teaches with the Memory Palace and a whole website of flashcards that go with it.
 - Non-substitutable: there's always an alternative, but it won't be as good, because this is what I do. Something can always replace my flashcard website, but it can't replace my way of teaching.
 
+My advantage gets bigger whenever there are more flashcards, because I have more flashcards to teach my students with. I can also keep evolving the Memory Palace, because this technique is just so overpowered. As WordFlip grows, my reputation as a tutor gets better, and it helps my students learn too.
+
 Once I have users, I can keep adding things that make WordFlip more unique, like 2v2 flashcard battles against another person.
 
 ## 5. Cloud and operations
@@ -58,7 +60,8 @@ If a company raises its prices, we'd save up, and when WordFlip gets big enough,
 
 ## 6. Risks and ethics
 
-- Accounts: a real version would have accounts so you can save your cards on every device. That means keeping people's emails and progress, and those could leak.
+- Accounts: a real version would have accounts so you can save your cards on every device. That means keeping people's emails and progress, and those could leak. If people's emails got leaked, at that point I'd be running a full website, so I'd have to get a full IT team to handle it. I'd also set up an AI agent to help protect people's emails and progress.
+- Wrong translations: if a card has a wrong translation, I'd have an AI agent set up to catch and fix that issue.
 - Hateful or fake cards: anyone posting hateful things, or things that have nothing to do with learning, gets banned.
 - Kids and swear words: anything for adults stays in the 18+ cards. I want to keep this family-friendly, but some words are easier to remember because they're bad words.
 - Ads: there are no ads at the start, so no ad risk for now. It's really just for me and my students.
