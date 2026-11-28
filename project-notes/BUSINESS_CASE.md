@@ -17,6 +17,14 @@
 
 The value WordFlip creates is really the relationship between me and my students, growing together with the Memory Palace technique. You could use Quizlet or Anki to make flashcards, but the value I'm creating is flashcards tailored to my students, so they can learn with the techniques I'm teaching them.
 
+Here's how WordFlip fits each part of the value chain:
+
+- **Inbound (where the content comes from):** I've had a lot of different language-learning students, and the most important thing is finding words that click for them and that they remember. Swear words are a great example of words you remember easily (not for people under 18, but especially for my students). I base it on psychological facts about how people remember things. That's where my content and my flashcards come from.
+- **Operations (making the flashcards):** It's a simple step. I make each card once in English, then I use AI to translate it perfectly into whichever other language I choose.
+- **Outbound (how students get the cards):** They just log on to the website and go through the decks I pick for them.
+- **Marketing and sales:** I'm creating a Reddit page. I can also use more social media, but I'll start with Reddit and go from there.
+- **Service:** My tutoring sessions. That's the main point of all this. Students can use the flashcards while I'm teaching or in their time off. I can tell them, "Go practice this deck."
+
 ## 3. Network effects
 
 I'd argue WordFlip is two-sided. One side is learners, who use the cards and can make their own. The other side is tutors, like me, who make decks for their students.
