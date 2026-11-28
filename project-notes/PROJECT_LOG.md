@@ -52,14 +52,15 @@ I used Claude as my AI assistant instead of Copilot. I mostly talked to it by vo
 - **What broke, and how we fixed it:** I first said there was "no risk" because we don't collect information. That's not true for a real version with accounts and people posting cards, so I added real risks.
 - **Committed?** Yes. Commit message: "Add WordFlip business case"
 
-### Session 5 — Nov 27 (evening) — driver: John
+### Session 5 — Nov 27 (about 8:00–8:20 pm) — driver: John
 
-- **Goal for this session:** Final check against the checklist in the writing guide, then submit.
+- **Goal for this session:** Get the business case closer to 1,500 words and finish everything before submitting.
 - **Key prompts we gave the AI:**
-  1. (fill in)
-- **What worked:** (fill in)
-- **What broke, and how we fixed it:** (fill in)
-- **Committed?** (fill in)
+  1. Answered by voice: the problem my students have, my VRIN test, renting a database and hosting, and all 5 parts of the value chain.
+  2. Answered by voice: how my advantage grows over time, and what I'd do about leaked emails and wrong translations.
+- **What worked:** The business case went from about 700 words to about 1,280.
+- **What broke, and how we fixed it:** I didn't know what a "value chain activity" was. The AI explained the 5 parts with a pizza shop example, and then I answered each one for WordFlip.
+- **Committed?** Yes. Commit messages: "Add problem, VRIN test and cloud details to business case", "Add value chain to business case", "Add copying and risk answers to business case"
 
 ---
 
